@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Gensan Map</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Poppins", Arial, sans-serif;
+  background: linear-gradient(135deg, #e0f7ff, #fff0f6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+.phone {
+  width: 92%;
+  max-width: 430px;
+  height: 90vh;
+  max-height: 760px;
+  background: white;
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  position: relative;
+}
+
+.header {
+  padding: 18px;
+  text-align: center;
+  background: linear-gradient(135deg, #ff7ab6, #ff4f9a);
+  color: white;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.map {
+  height: calc(100% - 60px);
+  position: relative;
+  overflow: hidden;
+  transition: transform 1.2s ease, filter 1.2s ease;
+}
+
+.real-map {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: saturate(1.15) contrast(1.05);
+}
+
+.map::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, rgba(0,0,0,.15), rgba(0,0,0,.35)),
+    radial-gradient(circle at center, transparent 35%, rgba(0,0,0,.25));
+  pointer-events: none;
+}
+
+.map.zoomed {
+  transform: scale(1.8);
+  filter: blur(2px);
+}
+
+.message {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 88%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  z-index: 5;
+  padding: 26px 20px;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 20px 45px rgba(0,0,0,.25);
+}
+
+.message p {
+  margin: 0;
+  opacity: 0;
+  filter: blur(14px);
+  transform: translateY(24px) scale(.98);
+  color: white;
+  text-shadow:
+    0 2px 8px rgba(0,0,0,.45),
+    0 0 18px rgba(255,255,255,.35);
+}
+
+.message p.show {
+  animation: classyReveal 1s ease forwards;
+}
+
+.message p:nth-child(1) {
+  font-size: 15px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.message p:nth-child(2) {
+  margin-top: 12px;
+  font-size: 30px;
+  font-weight: 900;
+  color: #ffe1f0;
+}
+
+.message p:nth-child(3) {
+  margin-top: 22px;
+  font-size: 14px;
+  font-style: italic;
+  color: #fff3bd;
+}
+
+.message p:nth-child(4) {
+  margin-top: 10px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+@keyframes classyReveal {
+  0% {
+    opacity: 0;
+    filter: blur(14px);
+    transform: translateY(24px) scale(.98);
+  }
+
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0) scale(1);
+  }
+}
+
+.zoom-btn {
+  position: absolute;
+  left: 50%;
+  bottom: 35px;
+  transform: translateX(-50%);
+  border: none;
+  padding: 14px 24px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ff7ab6, #ff4f9a);
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 15px;
+  box-shadow: 0 10px 25px rgba(255,122,182,.45);
+  z-index: 6;
+  transition: .3s ease;
+}
+
+.zoom-btn:hover {
+  transform: translateX(-50%) scale(1.05);
+}
+
+.video-card {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  transform: translate(-50%, -50%) scale(.3) rotate(-6deg);
+  width: 260px;
+  background: white;
+  border-radius: 24px;
+  padding: 12px;
+  text-align: center;
+  box-shadow: 0 25px 60px rgba(0,0,0,.35);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 10;
+  transition: 1s ease;
+}
+
+.video-card.show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, -50%) scale(1) rotate(0deg);
+}
+
+.video-card video {
+  width: 100%;
+  height: 260px;
+  object-fit: cover;
+  border-radius: 18px;
+  display: block;
+  background: #000;
+}
+
+.video-card h2 {
+  margin: 12px 0 5px;
+  color: #ff4f9a;
+}
+
+.video-card p {
+  margin: 0;
+  font-size: 14px;
+  color: #444;
+}
+
+.dark-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle, rgba(255,255,255,.1), rgba(0,0,0,.65));
+  opacity: 0;
+  pointer-events: none;
+  z-index: 8;
+  transition: .8s ease;
+}
+
+.dark-overlay.show {
+  opacity: 1;
+}
+
+.hidden {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .phone {
+    width: 100%;
+    height: 100vh;
+    border-radius: 0;
+  }
+
+  .message {
+    width: 90%;
+    padding: 24px 16px;
+  }
+
+  .message p:nth-child(2) {
+    font-size: 27px;
+  }
+
+  .video-card {
+    width: 240px;
+  }
+
+  .video-card video {
+    height: 240px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="phone">
+  <div class="header">📍 General Santos City</div>
+
+  <div class="map" id="map">
+    <img src="gensan.png" class="real-map" alt="General Santos City Map">
+
+    <div class="message" id="message">
+      <p>722,059 people here in Gensan</p>
+      <p>yet I fell for u.</p>
+      <p>Well mostly kay colorful imong buhok 😭</p>
+      <p>jokes aside, you have a great smile.</p>
+    </div>
+
+    <button class="zoom-btn" id="zoomBtn">Zoom the map 🔍</button>
+  </div>
+
+  <div class="dark-overlay" id="overlay"></div>
+
+  <div class="video-card" id="videoCard">
+    <video id="myVideo" src="video.mp4" controls playsinline></video>
+    <h2>YOU FOUND ME!</h2>
+    <p>Location: somewhere browsing weird shit</p>
+  </div>
+</div>
+
+<script>
+const lines = document.querySelectorAll(".message p");
+
+lines.forEach((line, index) => {
+  setTimeout(() => {
+    line.classList.add("show");
+  }, index * 3000);
+});
+
+const zoomBtn = document.getElementById("zoomBtn");
+const map = document.getElementById("map");
+const videoCard = document.getElementById("videoCard");
+const overlay = document.getElementById("overlay");
+const message = document.getElementById("message");
+const myVideo = document.getElementById("myVideo");
+
+zoomBtn.addEventListener("click", () => {
+  map.classList.add("zoomed");
+  zoomBtn.classList.add("hidden");
+  message.classList.add("hidden");
+
+  setTimeout(() => {
+    overlay.classList.add("show");
+    videoCard.classList.add("show");
+
+    myVideo.currentTime = 0;
+    myVideo.play();
+  }, 900);
+});
+</script>
+
+</body>
+</html>
